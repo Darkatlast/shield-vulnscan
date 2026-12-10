@@ -1,0 +1,68 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: A4; margin: 18mm; @bottom-right { content: "Page " counter(page); font-size: 9pt; color: #777; } }
+  body { font-family: sans-serif; font-size: 10pt; color: #1b2430; }
+  h1 { color: #14213d; margin-bottom: 2px; }
+  h2 { color: #14213d; border-bottom: 2px solid #e63946; padding-bottom: 3px; margin-top: 22px; }
+  .meta { color: #555; margin-bottom: 14px; }
+  .sev { display: inline-block; padding: 1px 8px; border-radius: 8px; color: #fff; font-size: 8.5pt; text-transform: uppercase; }
+  .critical { background: #7b0828; } .high { background: #e63946; } .medium { background: #f4a261; }
+  .low { background: #2a9d8f; } .info { background: #8d99ae; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  th { background: #14213d; color: #fff; text-align: left; padding: 5px; font-size: 9pt; }
+  td { border-bottom: 1px solid #ddd; padding: 5px; vertical-align: top; }
+  .cards td { text-align: center; border: 1px solid #ddd; }
+  .big { font-size: 18pt; font-weight: bold; }
+  .finding { page-break-inside: avoid; border: 1px solid #ddd; border-left: 4px solid #8d99ae; padding: 6px 10px; margin: 8px 0; }
+  .small { color: #555; font-size: 9pt; }
+  .note { background: #f1f3f5; padding: 8px; font-size: 9pt; margin-top: 20px; }
+</style>
+</head>
+<body>
+  <h1>Shield VulnScan Report</h1>
+  <div class="meta">Target: <b>{{ target.name }}</b> ({{ target.address }}) &middot; Generated: {{ generated }}</div>
+
+  <h2>Summary</h2>
+  <p>Overall rating: <span class="sev {{ summary.overall_rating }}">{{ summary.overall_rating }}</span>
+     &middot; highest score {{ summary.overall_score }}/10 &middot; {{ summary.total }} raw findings in {{ groups|length }} distinct issues.</p>
+  <table class="cards"><tr>
+    {% for s, n in summary.by_severity.items() %}
+      <td><div class="big">{{ n }}</div><span class="sev {{ s }}">{{ s }}</span></td>
+    {% endfor %}
+  </tr></table>
+
+  <h2>Scans included</h2>
+  <table>
+    <tr><th>Scan</th><th>Tool</th><th>Started</th><th>Finished</th></tr>
+    {% for s in scans %}
+      <tr><td>#{{ s.id }}</td><td>{{ s.tool }}</td><td>{{ s.started_at }}</td><td>{{ s.finished_at }}</td></tr>
+    {% endfor %}
+  </table>
+
+  <h2>Top issues</h2>
+  <table>
+    <tr><th>Issue</th><th>Severity</th><th>Score</th><th>Source</th><th>Found</th></tr>
+    {% for g in groups[:10] %}
+      <tr><td>{{ g.title }}</td><td><span class="sev {{ g.severity }}">{{ g.severity }}</span></td>
+          <td>{{ g.score }}</td><td>{{ g.source }}</td><td>{{ g.instances }}x</td></tr>
+    {% endfor %}
+  </table>
+
+  <h2>Detailed findings</h2>
+  {% for g in groups %}
+    <div class="finding">
+      <b>{{ g.title }}</b> <span class="sev {{ g.severity }}">{{ g.severity }}</span>
+      <span class="small">&middot; score {{ g.score }} &middot; {{ g.source }} &middot; {{ g.instances }} instance(s)</span>
+      {% if g.description %}<p>{{ g.description|striptags|truncate(400) }}</p>{% endif %}
+      <div class="small"><b>Where:</b> {{ g.locations[:3]|join(", ") }}{% if g.locations|length > 3 %} (+{{ g.locations|length - 3 }} more){% endif %}</div>
+      {% if g.remediation %}<div class="small"><b>Fix:</b> {{ g.remediation|striptags|truncate(300) }}</div>{% endif %}
+    </div>
+  {% endfor %}
+
+  <div class="note">Automated scan results can include false positives and cannot cover every OWASP Top 10 category.
+  Findings should be verified manually. Scans were run only against targets marked as authorised.</div>
+</body>
+</html>

@@ -1,0 +1,34 @@
+:root { --navy: #14213d; --red: #e63946; --bg: #f1f3f5; --text: #1b2430; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); }
+header { background: var(--navy); color: #fff; padding: 14px 24px; border-bottom: 4px solid var(--red);
+         display: flex; align-items: baseline; gap: 16px; }
+header h1 { margin: 0; font-size: 20px; }
+.muted { color: #6c757d; font-weight: normal; font-size: 0.85em; }
+header .muted { color: #adb5bd; }
+.layout { display: grid; grid-template-columns: 300px 1fr; gap: 16px; padding: 16px 24px; }
+.card { background: #fff; border: 1px solid #dee2e6; border-radius: 8px; padding: 14px; margin-bottom: 16px; }
+.card h3 { margin-top: 0; }
+input, select { padding: 7px; border: 1px solid #ced4da; border-radius: 6px; margin-bottom: 8px; width: 100%; }
+.row input, .row select { width: auto; margin-bottom: 0; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+button, a.button { background: var(--navy); color: #fff; border: 0; padding: 8px 14px; border-radius: 6px;
+                   cursor: pointer; text-decoration: none; font-size: 14px; }
+button:hover, a.button:hover { background: var(--red); }
+button.link { background: none; color: var(--red); padding: 0; }
+.check { display: flex; gap: 6px; align-items: center; font-size: 13px; margin-bottom: 8px; }
+.check input { width: auto; margin: 0; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { background: var(--navy); color: #fff; text-align: left; padding: 6px; }
+td { border-bottom: 1px solid #e9ecef; padding: 6px; }
+.target { padding: 8px; border-radius: 6px; cursor: pointer; margin-bottom: 4px; }
+.target.active, .target:hover { background: #e7ecf5; }
+.counts { display: flex; gap: 12px; margin: 12px 0; }
+.count { text-align: center; flex: 1; border: 1px solid #dee2e6; border-radius: 8px; padding: 8px; }
+.count .num { font-size: 24px; font-weight: bold; }
+.badge { display: inline-block; padding: 1px 9px; border-radius: 10px; color: #fff; font-size: 11px; text-transform: uppercase; }
+.critical { background: #7b0828; } .high { background: #e63946; } .medium { background: #f4a261; }
+.low { background: #2a9d8f; } .info { background: #8d99ae; }
+.status { font-weight: 600; }
+.status.completed { color: #2a9d8f; } .status.running { color: #f4a261; } .status.failed { color: #e63946; }
+.error { background: #fde8ea; color: #7b0828; padding: 10px 24px; cursor: pointer; }
