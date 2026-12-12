@@ -1,0 +1,13 @@
+:80 {
+	basic_auth {
+		{$APP_USER} {$APP_PASSWORD_HASH}
+	}
+	handle_path /api/* {
+		reverse_proxy api:8000
+	}
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

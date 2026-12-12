@@ -1,6 +1,6 @@
 import logging
 from datetime import datetime
-
+from app.services.owasp import owasp_for
 from ..db import SessionLocal
 from .. import models
 from ..scanners.nmap import run_nmap
@@ -26,6 +26,12 @@ def run_scan(scan_id: int):
             results = SCANNERS[scan.tool](scan.target.address)
             for r in results:
                 r["score"] = score_finding(r)
+                tags = r.pop("tags", None)
+                r["owasp_category"] = (
+                    "Network exposure (not in Top 10)"
+                    if r.get("source") == "nmap"
+                    else owasp_for(r.get("cwe"), tags)
+                )
                 db.add(models.Finding(scan_id=scan.id, **r))
         except RuntimeError as e:        # expected failures, e.g. target unreachable
             log.warning("Scan %s failed: %s", scan_id, e)

@@ -22,10 +22,12 @@ RISK_MAP = {
 def zap_api(path: str, **params) -> dict:
     """Call the ZAP JSON API directly, with no proxy involved."""
     params["apikey"] = ZAP_API_KEY
-    r = requests.get(f"{ZAP_URL}/JSON/{path}/", params=params, timeout=60)
-    r.raise_for_status()
+    try:
+        r = requests.get(f"{ZAP_URL}/JSON/{path}/", params=params, timeout=60)
+        r.raise_for_status()
+    except requests.RequestException as e:
+        raise RuntimeError(f"ZAP is not available: {e}")
     return r.json()
-
 
 def _wait(kind: str, scan_id: str, timeout: int):
     start = time.time()
@@ -59,6 +61,7 @@ def run_zap(address: str) -> list[dict]:
             findings.append({
                 "source": "zap",
                 "title": a.get("alert", "ZAP alert")[:255],
+                "cwe": str(a.get("cweid", "")),
                 "description": a.get("description", ""),
                 "severity": RISK_MAP.get(risk, "info"),
                 "location": a.get("url", url)[:255],

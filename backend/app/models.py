@@ -38,6 +38,8 @@ class Finding(Base):
     location: Mapped[str] = mapped_column(String(255), default="")  # host:port or URL
     evidence: Mapped[str] = mapped_column(Text, default="")
     remediation: Mapped[str] = mapped_column(Text, default="")
+    cwe: Mapped[str] = mapped_column(String(60), default="")
+    owasp_category: Mapped[str] = mapped_column(String(60), default="")
     scan: Mapped["Scan"] = relationship(back_populates="findings")
 
 

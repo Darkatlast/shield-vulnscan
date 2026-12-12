@@ -51,6 +51,7 @@ def run_nuclei(address: str) -> list[dict]:
             continue
 
         info = item.get("info", {})
+        cls = info.get("classification") or {}
         severity = str(info.get("severity", "info")).lower()
         if severity not in VALID_SEVERITIES:
             severity = "info"
@@ -64,6 +65,8 @@ def run_nuclei(address: str) -> list[dict]:
             "location": item.get("matched-at", url),
             "evidence": ", ".join(map(str, extracted))[:1000],
             "remediation": info.get("remediation", "") or "",
+            "cwe": ",".join(map(str, cls.get("cwe-id") or [])),
+            "tags": info.get("tags") or [],
         })
         if not findings:
             log.warning("nuclei returned 0 findings. stderr: %s", result.stderr[-1500:])

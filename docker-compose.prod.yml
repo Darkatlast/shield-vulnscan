@@ -1,0 +1,54 @@
+name: vulnscan-prod
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: vulnscan
+      POSTGRES_PASSWORD: Monk123456
+      POSTGRES_DB: vulnscan
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vulnscan"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  juice-shop:
+    image: bkimminich/juice-shop
+    restart: unless-stopped
+
+  zap:
+    image: ghcr.io/zaproxy/zaproxy:stable
+    platform: linux/amd64
+    profiles: ["zap"]
+    command: >
+      zap.sh -daemon -host 0.0.0.0 -port 8090
+      -config api.key=${ZAP_API_KEY}
+      -config api.addrs.addr.name=.*
+      -config api.addrs.addr.regex=true
+    restart: unless-stopped
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://vulnscan:Monk123456@db:5432/vulnscan
+      ZAP_URL: http://zap:8090
+      ZAP_API_KEY: ${ZAP_API_KEY}
+      ALLOWED_TARGET_HOSTS: juice-shop
+    depends_on:
+      db: { condition: service_healthy }
+      juice-shop: { condition: service_started }
+    restart: unless-stopped
+
+  web:
+    build: ./frontend
+    environment:
+      APP_USER: ${APP_USER}
+      APP_PASSWORD_HASH: ${APP_PASSWORD_HASH}
+    ports: ["8080:80"]
+    depends_on: [api]
+    restart: unless-stopped
+
+volumes:
+  pgdata:

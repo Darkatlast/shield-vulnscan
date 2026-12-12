@@ -13,6 +13,10 @@ from pydantic import Field
 from .services import scheduler as sched
 from fastapi.middleware.cors import CORSMiddleware
 from .services.report import latest_scans
+import os
+from .scanners.nmap import split_address
+
+ALLOWED_HOSTS = [h.strip() for h in os.getenv("ALLOWED_TARGET_HOSTS", "").split(",") if h.strip()]
 
 Base.metadata.create_all(bind=engine)
 @asynccontextmanager
@@ -54,6 +58,9 @@ def health():
 
 @app.post("/targets")
 def add_target(data: TargetIn, db: Session = Depends(get_db)):
+    host, _ = split_address(data.address)
+    if ALLOWED_HOSTS and host not in ALLOWED_HOSTS:
+        raise HTTPException(400, "This server only scans approved demo targets")
     if not data.authorised:
         raise HTTPException(400, "Target must be marked as authorised")
     t = models.Target(**data.model_dump())
