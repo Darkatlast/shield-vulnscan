@@ -4,6 +4,7 @@ import "./index.css";
 
 const SEVERITIES = ["critical", "high", "medium", "low", "info"];
 const TOOLS = ["nmap", "nuclei", "zap"];
+const TOOL_LABEL = { nmap: "Nmap", nuclei: "Nuclei", zap: "ZAP" };
 
 function Badge({ level }) {
   return <span className={`badge ${level}`}>{level}</span>;
@@ -44,15 +45,18 @@ function Summary({ summary }) {
   if (!summary) return null;
   return (
     <div className="card">
-      <h3>
-        Overall: <Badge level={summary.overall_rating} /> {summary.overall_score}/10
-        <span className="muted"> · {summary.total} raw findings</span>
-      </h3>
+      <div className="summary-head">
+        <div className="score">
+          <div className="score-num">{summary.overall_score}<small>/10</small></div>
+          <div className="score-label">Overall risk <Badge level={summary.overall_rating} /></div>
+        </div>
+        <span className="muted">{summary.total} raw findings</span>
+      </div>
       <div className="counts">
         {SEVERITIES.map((s) => (
-          <div key={s} className="count">
+          <div key={s} className={`count ${s}`}>
             <div className="num">{summary.by_severity[s] ?? 0}</div>
-            <Badge level={s} />
+            <div className="count-label">{s}</div>
           </div>
         ))}
       </div>
@@ -93,7 +97,7 @@ function ScanList({ scans }) {
           {scans.map((s) => (
             <tr key={s.id}>
               <td>{s.id}</td>
-              <td>{s.tool}</td>
+              <td>{TOOL_LABEL[s.tool] ?? s.tool}</td>
               <td><span className={`status ${s.status}`}>{s.status}</span></td>
               <td>{s.started_at ? s.started_at.replace("T", " ").slice(0, 19) : "-"}</td>
               <td>{s.findings}</td>
@@ -101,6 +105,7 @@ function ScanList({ scans }) {
           ))}
         </tbody>
       </table>
+      {scans.length === 0 && <p className="muted">No scans yet. Run one above.</p>}
     </div>
   );
 }
@@ -187,8 +192,14 @@ export default function App() {
   return (
     <div className="app">
       <header>
-        <h1>Shield VulnScan</h1>
-        <span className="muted">Authorised targets only</span>
+        <div className="brand">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z" />
+          </svg>
+          <h1>Shield VulnScan</h1>
+        </div>
+        <span className="pill">Authorised targets only</span>
       </header>
 
       {error && <div className="error" onClick={() => setError("")}>{error} (click to dismiss)</div>}
@@ -201,22 +212,25 @@ export default function App() {
             {targets.map((t) => (
               <div key={t.id} className={`target ${t.id === selected ? "active" : ""}`}
                    onClick={() => setSelected(t.id)}>
-                <b>{t.name}</b><br /><span className="muted">{t.address}</span>
+                <span className="target-name">{t.name}</span>
+                <span className="target-addr">{t.address}</span>
               </div>
             ))}
           </div>
         </aside>
 
         <main>
-          {!target ? <p>Add a target to begin.</p> : (
+          {!target ? (
+            <div className="empty">No target selected. Add one on the left to begin.</div>
+          ) : (
             <>
               <div className="card">
                 <h3>{target.name} <span className="muted">{target.address}</span></h3>
                 <div className="row">
                   {TOOLS.map((t) => (
-                    <button key={t} onClick={() => start(t)}>Run {t}</button>
+                    <button key={t} onClick={() => start(t)}>Run {TOOL_LABEL[t]}</button>
                   ))}
-                  <a className="button" href={api.reportUrl(target.id)}>Download PDF report</a>
+                  <a className="button secondary" href={api.reportUrl(target.id)}>Download PDF report</a>
                 </div>
               </div>
               <Summary summary={summary} />
